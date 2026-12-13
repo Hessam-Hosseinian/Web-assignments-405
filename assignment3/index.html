@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>پایش HTTP</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="wordmark">پایش <bdi dir="ltr">HTTP</bdi></div>
+      <div id="account" class="account" hidden>
+        <bdi id="account-name"></bdi>
+        <button id="logout" class="button" type="button">خروج</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="auth" class="auth-panel" aria-labelledby="auth-title">
+      <h1 id="auth-title" tabindex="-1">ورود به پنل</h1>
+      <form id="auth-form">
+        <label for="username">نام کاربری</label>
+        <input id="username" name="username" dir="ltr" autocomplete="username"
+          required minlength="3" maxlength="32" pattern="[A-Za-z0-9_]{3,32}"
+          aria-describedby="username-hint">
+        <small id="username-hint" class="hint">۳ تا ۳۲ حرف انگلیسی، عدد یا زیرخط</small>
+
+        <label for="password">گذرواژه</label>
+        <input id="password" name="password" type="password" dir="ltr" autocomplete="current-password"
+          required aria-describedby="password-hint">
+        <small id="password-hint" class="hint">۸ تا ۶۴ کاراکتر</small>
+
+        <p id="auth-message" class="message" role="status"></p>
+        <button id="auth-submit" class="button primary" type="submit">ورود</button>
+      </form>
+      <p class="auth-switch"><span id="auth-prompt">حساب ندارید؟</span>
+        <button id="auth-toggle" class="text-button" type="button">ثبت‌نام</button>
+      </p>
+    </section>
+
+    <section id="dashboard" hidden aria-labelledby="dashboard-title">
+      <h1 id="dashboard-title" tabindex="-1">آدرس‌های پایش</h1>
+    </section>
+  </main>
+</body>
+</html>
