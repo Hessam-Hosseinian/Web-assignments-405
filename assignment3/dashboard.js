@@ -119,7 +119,16 @@ function openEditor(monitor) {
 }
 
 function isHttpAddress(value) {
-  if (!/^https?:\/\/[^/?#\s]/.test(value) || /\s/.test(value)) return false;
+  const parts = /^https?:\/\/([^/?#]+)([^#]*)(?:#([^#]*))?$/.exec(value);
+  if (!parts) return false;
+  const invalidCharacter = /[^a-z0-9._~:/?#\[\]@!$&'()*+,;=%-]/i;
+  const invalidEscape = /%(?![a-f0-9]{2})/i;
+  if (invalidCharacter.test(value) || invalidEscape.test(value)) return false;
+
+  // Brackets are allowed around the host in an IPv6 address.
+  const [, authority, pathAndQuery, fragment = ''] = parts;
+  if (/[\[\]]/.test(pathAndQuery + fragment) || /[@\[\]].*@/.test(authority)) return false;
+
   try {
     return Boolean(new URL(value).hostname);
   } catch {
