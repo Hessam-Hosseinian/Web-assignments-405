@@ -1,4 +1,5 @@
 import { request } from './api.js';
+import { startDashboard, stopDashboard } from './dashboard.js';
 
 const auth = document.querySelector('#auth');
 const authTitle = document.querySelector('#auth-title');
@@ -36,14 +37,17 @@ function showDashboard(session) {
   auth.hidden = true;
   dashboard.hidden = false;
   document.querySelector('#dashboard-title').focus();
+  startDashboard(session.token, () => signOut('نشست شما پایان یافته است. دوباره وارد شوید.'));
 }
 
-function signOut() {
+function signOut(text = '') {
+  stopDashboard();
   sessionStorage.removeItem(sessionKey);
   account.hidden = true;
   dashboard.hidden = true;
   auth.hidden = false;
   setAuthMode(false);
+  if (text) showAuthMessage(text, 'error');
   username.focus();
 }
 
@@ -89,7 +93,7 @@ form.addEventListener('submit', async (event) => {
   }
 });
 
-document.querySelector('#logout').addEventListener('click', signOut);
+document.querySelector('#logout').addEventListener('click', () => signOut());
 
 try {
   const session = JSON.parse(sessionStorage.getItem(sessionKey));

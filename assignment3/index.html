@@ -42,8 +42,117 @@
     </section>
 
     <section id="dashboard" hidden aria-labelledby="dashboard-title">
-      <h1 id="dashboard-title" tabindex="-1">آدرس‌های پایش</h1>
+      <div class="section-heading">
+        <div>
+          <h1 id="dashboard-title" tabindex="-1">آدرس‌های پایش</h1>
+          <p id="url-count" class="hint"></p>
+        </div>
+        <div class="actions">
+          <button id="refresh-urls" class="button" type="button">دریافت دوباره</button>
+          <button id="add-url" class="button primary" type="button">ثبت آدرس</button>
+        </div>
+      </div>
+      <p id="url-message" class="message" role="status"></p>
+
+      <div id="url-table" class="table-scroll" role="region" aria-label="فهرست آدرس‌ها" tabindex="0" hidden>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">آدرس</th>
+              <th scope="col">وضعیت</th>
+              <th scope="col">بازهٔ پایش</th>
+              <th scope="col">آستانهٔ خطا</th>
+              <th scope="col">آخرین بررسی <bdi dir="ltr">(UTC)</bdi></th>
+              <th scope="col">کد HTTP</th>
+              <th scope="col">خطای متوالی</th>
+              <th scope="col">تنظیمات</th>
+            </tr>
+          </thead>
+          <tbody id="url-rows"></tbody>
+        </table>
+      </div>
+
+      <section id="reports" class="reports" aria-labelledby="reports-title" hidden>
+        <div class="section-heading report-heading">
+          <h2 id="reports-title">گزارش پایش</h2>
+          <div class="report-picker">
+            <label for="report-url">آدرس</label>
+            <select id="report-url" dir="ltr"></select>
+          </div>
+        </div>
+
+        <div class="report-grid">
+          <section class="report-panel" aria-labelledby="stats-title">
+            <h2 id="stats-title">آمار روزانه</h2>
+            <form id="stats-form" class="date-form">
+              <div>
+                <label for="stats-date">تاریخ <bdi dir="ltr">(UTC)</bdi></label>
+                <input id="stats-date" type="date" dir="ltr" min="0001-01-01" max="9999-12-31" required>
+              </div>
+              <button id="stats-submit" class="button" type="submit">نمایش آمار</button>
+            </form>
+            <p id="stats-message" class="message" role="status"></p>
+            <div id="stats-result" hidden>
+              <p class="hint">آمار روز <bdi id="result-date" dir="ltr"></bdi></p>
+              <dl class="stats-counts">
+                <div><dt>کل بررسی‌ها</dt><dd id="total-checks"></dd></div>
+                <div><dt>موفق</dt><dd id="successful-checks"></dd></div>
+                <div><dt>ناموفق</dt><dd id="failed-checks"></dd></div>
+              </dl>
+              <div id="stats-chart" class="stats-chart" role="img">
+                <span id="success-bar"></span>
+                <span id="failure-bar"></span>
+              </div>
+            </div>
+          </section>
+
+          <section class="report-panel" aria-labelledby="alerts-title">
+            <h2 id="alerts-title">هشدارها</h2>
+            <p id="alerts-message" class="message" role="status"></p>
+            <ul id="alerts-list" class="alerts-list"></ul>
+          </section>
+        </div>
+      </section>
     </section>
   </main>
+
+  <template id="url-row">
+    <tr>
+      <td class="url-cell"><button class="text-button row-url" type="button" dir="ltr"></button></td>
+      <td data-label="وضعیت"><span class="monitor-status"></span></td>
+      <td data-label="بازهٔ پایش" data-field="interval"></td>
+      <td data-label="آستانهٔ خطا" data-field="threshold"></td>
+      <td data-label="آخرین بررسی (UTC)"><bdi data-field="last-check"></bdi></td>
+      <td data-label="کد HTTP"><bdi dir="ltr" data-field="code"></bdi></td>
+      <td data-label="خطای متوالی" data-field="failures"></td>
+      <td class="edit-cell"><button class="button edit-url" type="button">ویرایش</button></td>
+    </tr>
+  </template>
+
+  <dialog id="url-dialog" aria-labelledby="url-dialog-title">
+    <h2 id="url-dialog-title"></h2>
+    <form id="url-form">
+      <label for="url-address">آدرس</label>
+      <input id="url-address" type="url" dir="ltr" maxlength="2048" pattern="https?://.+"
+        placeholder="https://example.com" required>
+      <div class="number-fields">
+        <div>
+          <label for="url-interval">بازهٔ پایش (ثانیه)</label>
+          <input id="url-interval" type="number" dir="ltr" min="30" max="300" step="1" required>
+          <small class="hint">۳۰ تا ۳۰۰ ثانیه</small>
+        </div>
+        <div>
+          <label for="url-threshold">آستانهٔ خطا</label>
+          <input id="url-threshold" type="number" dir="ltr" min="0" max="100" step="1" required>
+          <small class="hint">۰ تا ۱۰۰ خطا</small>
+        </div>
+      </div>
+      <p id="url-form-message" class="message" role="status"></p>
+      <div class="actions">
+        <button id="save-url" class="button primary" type="submit">ذخیره</button>
+        <button id="cancel-url" class="button" type="button">انصراف</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>
