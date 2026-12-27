@@ -139,7 +139,8 @@ function isHttpAddress(value) {
 urlForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   const session = currentSession;
-  const creating = editingId === undefined;
+  const targetId = editingId;
+  const creating = targetId === undefined;
   const body = {
     interval_seconds: intervalInput.valueAsNumber,
     failure_threshold: thresholdInput.valueAsNumber,
@@ -156,9 +157,13 @@ urlForm.addEventListener('submit', async (event) => {
   setSaving(true);
   showMessage(formMessage, 'در حال ذخیره…');
   try {
-    const path = creating ? '/urls' : `/urls/${editingId}`;
+    const path = creating ? '/urls' : `/urls/${targetId}`;
     const saved = await session.request(path, { method: creating ? 'POST' : 'PATCH', body });
     if (session !== currentSession) return;
+    if (!creating && saved.id !== targetId) {
+      showMessage(formMessage, 'پاسخ سرور مربوط به آدرس دیگری است. تنظیمات جدول تغییر نکرد.', 'error');
+      return;
+    }
     monitors = monitors.filter(({ id }) => id !== saved.id);
     monitors.push(saved);
     monitors.sort((a, b) => a.id - b.id);

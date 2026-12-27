@@ -38,14 +38,20 @@ function renderStatistics(stats) {
 async function loadStatistics() {
   const report = currentReport;
   if (!report || !statsForm.reportValidity()) return;
-  const query = new URLSearchParams({ date: dateInput.value });
+  const date = dateInput.value;
+  const query = new URLSearchParams({ date });
   dateInput.disabled = true;
   statsSubmit.disabled = true;
   statsResult.hidden = true;
   showMessage(statsMessage, 'در حال دریافت آمار…');
   try {
     const stats = await report.request(`/urls/${report.id}/statistics?${query}`, { signal: report.signal });
-    if (report === currentReport) renderStatistics(stats);
+    if (report !== currentReport) return;
+    if (stats.url_id !== report.id || stats.date !== date) {
+      showMessage(statsMessage, 'پاسخ سرور با آدرس یا تاریخ انتخاب‌شده مطابقت ندارد.', true);
+      return;
+    }
+    renderStatistics(stats);
   } catch (error) {
     if (report === currentReport) showMessage(statsMessage, error.message, true);
   } finally {
@@ -61,6 +67,10 @@ async function loadAlerts(report) {
   try {
     const alerts = await report.request(`/urls/${report.id}/alerts`, { signal: report.signal });
     if (report !== currentReport) return;
+    if (alerts.some((alert) => alert.url_id !== report.id)) {
+      showMessage(alertsMessage, 'پاسخ سرور شامل هشدارهای آدرس دیگری است.', true);
+      return;
+    }
 
     for (const alert of alerts) {
       const item = document.createElement('li');
